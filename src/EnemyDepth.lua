@@ -3,6 +3,7 @@ Initialize.add_hotloadable(function()
     local batchCreateIndex = 1
     local maxBatches = 10
     local outlineImageCache = {}
+    local outlineEnemies = {}
 
     for i=1, maxBatches do
         enemies[i] = {}
@@ -32,6 +33,10 @@ Initialize.add_hotloadable(function()
             end
         end
         outlineImageCache = {}
+        for i=1, maxBatches do
+            enemies[i] = {}
+        end
+        outlineEnemies = {}
     end)
 
     local currentBatchIndex = 1
@@ -96,7 +101,7 @@ Initialize.add_hotloadable(function()
         return outlineImageCache[spriteIndex][imageIndex]
     end
 
-    local outlineEnemies = {}
+    
     Callback.add(Callback.POST_HUD_DRAW, function()
         if Global.pause then return end
         if not Params.enemyOutlines then return end
