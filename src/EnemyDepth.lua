@@ -29,7 +29,9 @@ Initialize.add_hotloadable(function()
     Callback.add(Callback.ON_STAGE_START, function()
         for _, sprite in pairs(outlineImageCache) do
             for _, subimage in pairs(sprite) do
-                gm.sprite_delete(subimage)
+                if gm.sprite_exists(subimage) then
+                    gm.sprite_delete(subimage)
+                end
             end
         end
         outlineImageCache = {}
