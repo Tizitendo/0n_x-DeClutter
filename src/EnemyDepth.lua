@@ -29,7 +29,9 @@ Initialize.add_hotloadable(function()
     Callback.add(Callback.ON_STAGE_START, function()
         for _, sprite in pairs(outlineImageCache) do
             for _, subimage in pairs(sprite) do
-                gm.sprite_delete(subimage)
+                if gm.sprite_exists(subimage) then
+                    gm.sprite_delete(subimage)
+                end
             end
         end
         outlineImageCache = {}
@@ -46,9 +48,7 @@ Initialize.add_hotloadable(function()
         local result = false
         local actor = actorWrapper.inst
         
-        local width = gm.sprite_get_width(actor.sprite_index) / 4
-        local height = gm.sprite_get_height(actor.sprite_index) / 4
-        actor:collision_rectangle_list(actor.x - width, actor.y - height, actor.x + width, actor.y + height, gm.constants.pEnemyClassic, false, true, enemyCollisionList, false)
+        actor:collision_rectangle_list(actor.bbox_left, actor.bbox_top, actor.bbox_right, actor.bbox_bottom, gm.constants.pEnemyClassic, false, true, enemyCollisionList, false)
         for _, v in ipairs(enemyCollisionList) do
             if v.depth < actor.depth and v.team ~= 1 then
                 result = true
@@ -65,7 +65,7 @@ Initialize.add_hotloadable(function()
         local imageIndex = actor.image_index
 
         outlineImageCache[spriteIndex] = outlineImageCache[spriteIndex] or {}
-        if outlineImageCache[spriteIndex][imageIndex] ~= nil then return outlineImageCache[spriteIndex][imageIndex] end
+        if outlineImageCache[spriteIndex][imageIndex] ~= nil and gm.sprite_exists(outlineImageCache[spriteIndex][imageIndex]) then return outlineImageCache[spriteIndex][imageIndex] end
 
         local spriteWidth = gm.sprite_get_width(spriteIndex)
         local spriteHeight = gm.sprite_get_height(spriteIndex)
@@ -115,7 +115,7 @@ Initialize.add_hotloadable(function()
                 local rectx2 = Global.___view_l_x2 + 32;
                 local recty2 = Global.___view_l_y2 + 32;
                 
-                if actor and Instance.exists(actor) and actor.name then --literally idk, ghost instances can appear on some profiles I guess
+                if actor and Instance.exists(actor) then
                     if Util.bool(actor.visible) and gm.point_in_rectangle(actor.ghost_x, actor.ghost_y, rectx1, recty1, rectx2, recty2) and checkObstructed(actorWrapper) then
                         outlineEnemies[k] = actor
                     else
@@ -128,8 +128,10 @@ Initialize.add_hotloadable(function()
             end
         end
         
-        for _, actor in pairs(outlineEnemies) do
-            gm.draw_sprite_ext(cache_outline(actor), 0, actor.ghost_x, actor.ghost_y, actor.image_xscale, actor.image_yscale, actor.image_angle, Color.WHITE, 1);
+        for k, actor in pairs(outlineEnemies) do
+            if actor and Instance.exists(actor) then
+                gm.draw_sprite_ext(cache_outline(actor), 0, actor.ghost_x, actor.ghost_y, actor.image_xscale, actor.image_yscale, actor.image_angle, Color.WHITE, 1)
+            end
         end
     end)
 end)
